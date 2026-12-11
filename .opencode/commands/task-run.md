@@ -12,20 +12,41 @@ review → PR machinery batch by batch. Same engine, plus an ordering layer.
 
 Requested scope (may be empty): **$ARGUMENTS**
 
-## Tracker coordinates
+## Tracker
 
-Read these from `.opencode/tracker.md` (written by `/harness-setup`): `tracker`,
-`mcp_prefix`, `project_code`, `project_id`. If the file is missing, tell the user
-to run `/harness-setup` first.
+Read `.opencode/tracker.md` (written by `/harness-setup`). If the file is missing,
+tell the user to run `/harness-setup` first. Its `tracker:` value decides how
+every tracker step below is carried out:
 
-- Project = `project_code` (pass `project_id` to MCP tools that need it).
-- Resolve states **by name at runtime** via `<mcp_prefix>_state` (`action: list`):
-  **"Todo"**, **"In Progress"**, **"In Review"**, **"Done"**.
-- Read dependency links via the tracker's relation tool
-  (Plane `<mcp_prefix>_workitem_relation` with `action: list`; **blocks / blocked-by**). If
-  the tracker has no relations, skip this signal and order by file-overlap alone.
+- **`obsidian-kanban`** (the default): plain Markdown files, no MCP server.
+  Follow the file's *Issue notes*, *The board*, and *Done ← merged* sections
+  exactly. The tracker steps map to:
+  - _find / list issues_: open the `<project_code>-<n>-*.md` notes in
+    `project_id`; "issues in state X" = the cards in the board's X lane.
+  - _create an issue_: write a note (next id = highest existing + 1, or
+    `id_start`); project and type labels go in its `project` / `type`
+    frontmatter; then add its card at the bottom of the **Todo** lane.
+  - _move an issue to a state_: move its card to that lane.
+  - _link dependencies_: `blocked_by: [...]` in the dependent note.
+    _Group under an epic_: a `type: epic` note linking its children (no card);
+    each child sets `epic:`.
+  - _record the branch / PR_: the note's `branch:` / `pr:`.
+  - If the issues folder or board is missing (e.g. not synced to this machine
+    yet), offer to run `/harness-bootstrap`.
+- **MCP trackers** (`plane`, `linear`, `github`, …): use the tools of the
+  `mcp_prefix` server, with project = `project_code` (pass `project_id` to tools
+  that need it).
+  - Resolve states **by name at runtime** via `<mcp_prefix>_state` (`action: list`):
+    **"Todo"**, **"In Progress"**, **"In Review"**, **"Done"**.
+  - Read dependency links via the tracker's relation tool
+    (Plane `<mcp_prefix>_workitem_relation` with `action: list`; **blocks / blocked-by**). If
+    the tracker has no relations, skip this signal and order by file-overlap alone.
 
 ## Steps
+
+0. **Sync merged PRs** (`obsidian-kanban` only). Per `.opencode/tracker.md`
+   ("Done ← merged"), move every **In Review** card whose PR has merged to
+   **Done** — this is what unblocks dependents.
 
 1. **Resolve the work list.**
    - No args → list work items in the **Todo** state.
@@ -35,7 +56,9 @@ to run `/harness-setup` first.
      `docs/superpowers/` to extract its **code map** (the files it touches).
 
 2. **Build the execution plan from two signals.**
-   - **Tracker relations** — if A **blocks** B, B waits for A.
+   - **Dependency links** — if A **blocks** B (`obsidian-kanban`: B's
+     `blocked_by` lists A), B waits for A. A blocker already **Done** is
+     satisfied.
    - **File-overlap** — if two issues' code maps share any file, they can't run
      concurrently.
    - Sequence a pair if **either** signal says they collide; otherwise they can
@@ -44,7 +67,7 @@ to run `/harness-setup` first.
      order; issues **within** a batch run in parallel.
 
 3. **Show the plan and get approval.** Lay out the batches, what runs in parallel,
-   and **why** each sequenced pair is sequenced (blocks-relation vs. file-overlap).
+   and **why** each sequenced pair is sequenced (dependency link vs. file-overlap).
    Wait for the user to approve or adjust before dispatching anything.
 
 4. **Execute batch by batch** — reuse `/task-implement`'s mechanics per issue:
@@ -65,8 +88,9 @@ to run `/harness-setup` first.
    - **Commit + PR (parent):** worktree agents run from the main checkout, so the
      **parent** commits at green points, pushes, and **opens the PR automatically**
      once a branch is verified, green, committed, and clean (no Important+
-     findings). Conventional-commit title; move the issue to **In Review**
-     (→ **Done** when the PR merges).
+     findings). Conventional-commit title; record the PR on the issue and move it
+     to **In Review** (→ **Done** when the PR merges; on `obsidian-kanban`,
+     re-run the step-0 sync before each batch).
    - Start the **next batch** only once the current batch's issues are PR-open
      (their blockers resolved).
 
@@ -81,5 +105,6 @@ to run `/harness-setup` first.
   implement and report back.
 - **Worktrees always; never commit to the default branch.** Keep a batch's
   parallel agents on **disjoint files** — that's exactly what the plan guarantees.
-- **If the tracker MCP server is unreachable**, say so and offer to proceed with
-  issue IDs the user names (file-overlap-only ordering) or to stop.
+- **If the tracker is unreachable** (MCP server down, or the `obsidian-kanban`
+  folder not synced to this machine), say so and offer to proceed with issue IDs
+  the user names (file-overlap-only ordering), run `/harness-bootstrap`, or stop.
