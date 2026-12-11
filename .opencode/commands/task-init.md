@@ -11,16 +11,33 @@ local and gitignored.
 
 Task description (may be empty — ask if so): **$ARGUMENTS**
 
-## Tracker coordinates
+## Tracker
 
-Read these from `.opencode/tracker.md` (written by `/harness-setup`):
-`tracker`, `mcp_prefix`, `project_code`, `project_id`. If the file is missing,
-tell the user to run `/harness-setup` first.
+Read `.opencode/tracker.md` (written by `/harness-setup`). If the file is missing,
+tell the user to run `/harness-setup` first. Its `tracker:` value decides how
+every tracker step below is carried out:
 
-- Project = `project_code` (pass `project_id` to MCP tools that need it).
-- Resolve states and labels **by name at runtime** — don't hardcode UUIDs:
-  - `<mcp_prefix>_state` (`action: list`) → pick the state named **"Todo"**.
-  - `<mcp_prefix>_label` (`action: list`) → map label names to IDs.
+- **`obsidian-kanban`** (the default): plain Markdown files, no MCP server.
+  Follow the file's *Issue notes*, *The board*, and *Done ← merged* sections
+  exactly. The tracker steps map to:
+  - _find / list issues_: open the `<project_code>-<n>-*.md` notes in
+    `project_id`; "issues in state X" = the cards in the board's X lane.
+  - _create an issue_: write a note (next id = highest existing + 1, or
+    `id_start`); project and type labels go in its `project` / `type`
+    frontmatter; then add its card at the bottom of the **Todo** lane.
+  - _move an issue to a state_: move its card to that lane.
+  - _link dependencies_: `blocked_by: [...]` in the dependent note.
+    _Group under an epic_: a `type: epic` note linking its children (no card);
+    each child sets `epic:`.
+  - _record the branch / PR_: the note's `branch:` / `pr:`.
+  - If the issues folder or board is missing (e.g. not synced to this machine
+    yet), offer to run `/harness-bootstrap`.
+- **MCP trackers** (`plane`, `linear`, `github`, …): use the tools of the
+  `mcp_prefix` server, with project = `project_code` (pass `project_id` to tools
+  that need it).
+  - Resolve states and labels **by name at runtime** — don't hardcode UUIDs:
+    - `<mcp_prefix>_state` (`action: list`) → pick the state named **"Todo"**.
+    - `<mcp_prefix>_label` (`action: list`) → map label names to IDs.
 
 ## Steps
 
@@ -46,8 +63,10 @@ tell the user to run `/harness-setup` first.
    - `project`: the configured project (`project_code`).
    - `name`: imperative, conventional-commit-style summary, e.g.
      `feat(<project>): add page-range presets`.
-   - `state`: the **Todo** state id.
-   - `labels`: `[project label id, type label id]`.
+   - `state`: **Todo**.
+   - `labels`: `[project label, type label]` (MCP: their ids).
+   - `obsidian-kanban`: this is a note plus a **Todo** card, per the Tracker
+     section; `spec:` carries the local spec filename.
    - `description`: problem, chosen approach, code map (files to touch), test
      list, and the local spec filename (`docs/superpowers/specs/...`). Keep it
      tight — the spec is the contract.

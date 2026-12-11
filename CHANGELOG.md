@@ -10,6 +10,25 @@ rolls the **Unreleased** section below into a dated version heading and tags
 
 ## [Unreleased]
 
+### Added
+
+- **Obsidian Kanban tracker** (`tracker: obsidian-kanban`), now the default in
+  `/harness-setup`. Issues are `<project_code>-<n>-<slug>.md` notes plus a
+  Kanban board file in a folder outside the repo (typically a Syncthing-synced
+  vault); the lane a card sits in is the issue's state. `.opencode/tracker.md`
+  documents the note, board, and "Done ← merged" formats, and the commands follow
+  them literally. `/harness-bootstrap` creates the folder and board.
+  `/task-implement` and `/task-run` start by moving merged PRs' cards to Done.
+
+### Changed
+
+- `/task-init`, `/issues-init`, `/task-implement`, `/task-run`: the tracker
+  section branches on `tracker:` (Obsidian Kanban vs. MCP trackers); the steps
+  are tracker-neutral. Plane, Linear, and GitHub Issues work as before.
+- The committed `.opencode/tracker.md` example is now an Obsidian Kanban config.
+  Consumers keep their own copy (it's `ignore`-tier), so existing Plane setups
+  are unaffected by a sync.
+
 ## [0.3.0] - 2026-08-28
 
 ### Changed
