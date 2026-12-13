@@ -19,7 +19,7 @@ tell the user to run `/harness-setup` first. Its `tracker:` value decides how
 every tracker step below is carried out:
 
 - **`obsidian-kanban`** (the default): plain Markdown files, no MCP server.
-  Follow the file's *Issue notes*, *The board*, and *Done ← merged* sections
+  Follow `.opencode/tracker-format.md` (*Issue notes*, *The board*, *Done ← merged*)
   exactly. The tracker steps map to:
   - _find / list issues_: open the `<project_code>-<n>-*.md` notes in
     `project_id`; "issues in state X" = the cards in the board's X lane.
@@ -80,13 +80,13 @@ every tracker step below is carried out:
      board, in dependency order.
    - Create the parent grouping (epic / parent / milestone) named for the goal,
      if the tracker supports one.
-   - One work item per chunk: `project` = `project_code`; `state` = **Todo**;
+   - One work item per chunk: `project` = `project_code` (MCP trackers; on `obsidian-kanban` the note's `project:` is the project label); `state` = **Todo**;
      `labels` = `[project label, type label]`; `name` =
      conventional-commit-style summary; `description` = the drafted body plus a
      pointer to the epic spec section. Link each to the parent grouping.
    - Set **blocks / blocked-by** relations between chunks per the decomposition's
      dependency order (or, on a tracker without relations, leave the in-body
-     blocker notes from the coordinates section).
+     blocker notes from the Tracker section).
 
 5. **Report** the parent grouping and every issue identifier (e.g.
    `project_code-31 …`), the dependency graph (what blocks what, what's parallel),

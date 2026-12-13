@@ -18,7 +18,7 @@ tell the user to run `/harness-setup` first. Its `tracker:` value decides how
 every tracker step below is carried out:
 
 - **`obsidian-kanban`** (the default): plain Markdown files, no MCP server.
-  Follow the file's *Issue notes*, *The board*, and *Done ← merged* sections
+  Follow `.opencode/tracker-format.md` (*Issue notes*, *The board*, *Done ← merged*)
   exactly. The tracker steps map to:
   - _find / list issues_: open the `<project_code>-<n>-*.md` notes in
     `project_id`; "issues in state X" = the cards in the board's X lane.
@@ -60,7 +60,7 @@ every tracker step below is carried out:
      (`feat`, `fix`, `refactor`, `test`, `docs`, `chore`).
 
 4. **Create the issue(s):**
-   - `project`: the configured project (`project_code`).
+   - `project`: the configured project (`project_code`), MCP trackers only; on `obsidian-kanban` the note's `project:` is the project label.
    - `name`: imperative, conventional-commit-style summary, e.g.
      `feat(<project>): add page-range presets`.
    - `state`: **Todo**.

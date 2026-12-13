@@ -30,6 +30,7 @@ can drive a change end-to-end without improvising the process. A planning pair
 | [`bin/harness`](bin/harness) | Tested bash helper behind `/harness-release` + `/harness-sync` (semver, manifest, region splice, lock). |
 | [`.opencode/harness-manifest`](.opencode/harness-manifest) | Classifies every path into a sync tier: `sync` / `region` / `ignore`. |
 | [`.opencode/tracker.md`](.opencode/tracker.md) | Tracker config (single source of truth). Written by `/harness-setup`. |
+| [`.opencode/tracker-format.md`](.opencode/tracker-format.md) | Obsidian Kanban note and board formats (synced with the harness). |
 | [`opencode.jsonc`](opencode.jsonc) | Declares the superpowers plugin and, for an MCP tracker, its server (commented example). |
 | [`.gitignore`](.gitignore) | Ignores the local-only spec workspace and agent worktrees. |
 

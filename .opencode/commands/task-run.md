@@ -19,7 +19,7 @@ tell the user to run `/harness-setup` first. Its `tracker:` value decides how
 every tracker step below is carried out:
 
 - **`obsidian-kanban`** (the default): plain Markdown files, no MCP server.
-  Follow the file's *Issue notes*, *The board*, and *Done ← merged* sections
+  Follow `.opencode/tracker-format.md` (*Issue notes*, *The board*, *Done ← merged*)
   exactly. The tracker steps map to:
   - _find / list issues_: open the `<project_code>-<n>-*.md` notes in
     `project_id`; "issues in state X" = the cards in the board's X lane.
@@ -44,7 +44,7 @@ every tracker step below is carried out:
 
 ## Steps
 
-0. **Sync merged PRs** (`obsidian-kanban` only). Per `.opencode/tracker.md`
+0. **Sync merged PRs** (`obsidian-kanban` only). Per `.opencode/tracker-format.md`
    ("Done ← merged"), move every **In Review** card whose PR has merged to
    **Done** — this is what unblocks dependents.
 
@@ -91,8 +91,8 @@ every tracker step below is carried out:
      findings). Conventional-commit title; record the PR on the issue and move it
      to **In Review** (→ **Done** when the PR merges; on `obsidian-kanban`,
      re-run the step-0 sync before each batch).
-   - Start the **next batch** only once the current batch's issues are PR-open
-     (their blockers resolved).
+   - Start the **next batch** only once the current batch's issues are **Done**
+     (merged; on `obsidian-kanban`, the step-0 sync moves them there).
 
 5. **Report a run summary** — issues built, PRs opened, and anything left blocked
    or skipped.

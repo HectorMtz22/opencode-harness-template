@@ -24,14 +24,18 @@ Uses `project_code`, `project_id` (the issues folder), `board`, `vault_root`.
 
 2. **Issues folder.** `mkdir -p <project_id>`.
 
-3. **Board.** If `<project_id>/<board>` is missing, write it with the four empty
+3. **Board.** If `<project_id>/<board>` is missing, first ask the user whether
+   this vault has finished its first sync on this machine (e.g. `<vault_root>/.stfolder`
+   exists): on a second machine, a fresh board would conflict with the real one and
+   restart ids from `id_start`. If the sync is still running, stop and tell them to
+   wait for it. Otherwise write it with the four empty
    lanes — **Todo**, **In Progress**, **In Review**, **Done** (`**Complete**`
-   under Done) — using the exact format in `.opencode/tracker.md`, with the
+   under Done) — using the exact format in `.opencode/tracker-format.md`, with the
    settings block's `new-note-folder` set to `project_id` relative to
    `vault_root`. If the board exists, only check that all four lane headings are
    present and add any missing one (never reorder or touch cards).
 
-4. **Syncthing ignores** (only if the vault is synced with Syncthing). Ensure
+4. **Syncthing ignores** (only if `<vault_root>/.stignore` already exists). Ensure
    `<vault_root>/.stignore` contains (append only the missing lines):
    ```
    .obsidian/workspace*.json
@@ -97,7 +101,8 @@ Cycle 4: 2026-07-20 → 2026-07-26   Cycle 8: 2026-08-17 → 2026-08-23
 - Obsidian Kanban and Plane are fully described above; for other MCP trackers
   map the steps to that tracker's tools (or note what isn't supported, e.g.
   weekly cycles on GitHub).
-- Don't edit Obsidian's or Syncthing's own config files — tell the user what to
-  change instead.
+- Don't edit other Obsidian (`.obsidian/*`) or Syncthing (`config.xml`) config
+  files — tell the user what to change instead; appending to `.stignore`
+  (step 4) is the exception.
 - This command makes live changes — confirm the `project_code`/`project_id`
   before creating a new project.

@@ -39,12 +39,9 @@ this to provision it.
      (`monday`).
 
 4. **Write `.opencode/tracker.md`** with the chosen values, using the committed
-   example as the template (same key set). For **Obsidian Kanban**, keep its
-   *Issue notes*, *The board*, and *Done ← merged* sections and substitute
-   `project_code`, the folder, and the board name into them (including the
-   settings block's `new-note-folder`: `project_id` relative to `vault_root`).
-   The other commands follow those sections literally. For an **MCP tracker**,
-   drop those three sections. Overwrite if the file exists.
+   example as the template (same key set). The Obsidian Kanban note and board
+   formats live in `.opencode/tracker-format.md`, which the harness syncs; don't copy
+   them into `tracker.md`. Overwrite if the file exists.
 
 5. **Report** the written values and tell the user to run `/harness-bootstrap`
    next.
