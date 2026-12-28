@@ -2,7 +2,8 @@
 
 The repeatable loop for shipping a change in this repo. It assumes OpenCode
 with the `superpowers` plugin (declared in `opencode.jsonc`) and your tracker
-(configured in `.opencode/tracker.md`, reached via an MCP server). It complements
+(configured in `.opencode/tracker.md`: by default an Obsidian Kanban board of
+Markdown notes, or an MCP-connected tracker such as Plane). It complements
 [`AGENTS.md`](AGENTS.md) (the *why* of worktrees/specs) with the *how* of TDD and
 issue tracking. Coordinates live in `.opencode/tracker.md` — run `/harness-setup`
 to create it.
@@ -47,11 +48,13 @@ the code, the tracked issue, and the PR.
 
 Before the loop, configure and provision the tracker:
 
-1. **`/harness-setup`** — choose the tracker (default Plane); writes
-   `.opencode/tracker.md`.
-2. **`/harness-bootstrap`** — create the project (if missing), the
-   `Todo → In Progress → In Review → Done` states, the type labels, and the
-   weekly (Mon→Sun) cycles. Idempotent — re-run to top up future cycles.
+1. **`/harness-setup`** — choose the tracker (default Obsidian Kanban);
+   writes `.opencode/tracker.md`.
+2. **`/harness-bootstrap`** — Obsidian Kanban: create the issues folder and
+   the board with its `Todo → In Progress → In Review → Done` lanes. MCP
+   trackers: create the project (if missing), those four states, the type
+   labels, and the weekly (Mon→Sun) cycles. Idempotent — safe to re-run (e.g.
+   on a new machine, or to top up future cycles).
 
 ---
 
@@ -87,8 +90,8 @@ implementation agent works against.
 ## 3. Issue(s) — the tracker
 
 > **Tracker setup (one-time):** `/harness-bootstrap` creates the four required
-> states — `Todo`, `In Progress`, `In Review`, `Done` — along with the type
-> labels and weekly cycles. Run it once before starting the loop (see "Set up
+> states — `Todo`, `In Progress`, `In Review`, `Done` (board lanes on Obsidian
+> Kanban) — along with, on MCP trackers, the type labels and weekly cycles. Run it once before starting the loop (see "Set up
 > the tracker" above). If you're on a tracker without bootstrap support, create
 > any missing states by hand — put `In Review` in the "started" group, ordered
 > just before `Done` — so `/task-implement` can move an issue there when its PR
@@ -97,12 +100,13 @@ implementation agent works against.
 `/task-init` files the work in the tracker, project `project_code`. One
 issue ≈ one PR-sized chunk. Each issue gets:
 
-- **State `Todo`** (resolve state ids at runtime).
+- **State `Todo`** (Obsidian Kanban: a card in the board's `Todo` lane; MCP:
+  resolve state ids at runtime).
 - A **project label** (the sub-project the work touches) and a **type label**
-  (`feat`, `fix`, `refactor`, `test`, `docs`, `chore`) — resolve label ids at
-  runtime.
-- A description carrying the problem, approach, code map, test list, and the
-  local spec filename.
+  (`feat`, `fix`, `refactor`, `test`, `docs`, `chore`) — note frontmatter and
+  card `#tags` on Obsidian Kanban; label ids resolved at runtime on MCP.
+- A description (the note body on Obsidian Kanban) carrying the problem,
+  approach, code map, test list, and the local spec filename.
 
 Use multiple independent issues to coordinate **parallel agents** — each agent
 owns one issue in its own worktree.
@@ -205,8 +209,8 @@ Keep agents on **disjoint files** — if two issues touch the same module,
 sequence them instead.
 
 **`/task-run` automates this triage.** Instead of you hand-picking the disjoint
-set, it reads the backlog, derives the batches from the tracker's blocks-relations
-+ file-overlap, and runs each batch through steps 2–4 above — parallel where safe,
+set, it reads the backlog, derives the batches from the tracker's dependency links
+(`blocked_by` on Obsidian Kanban, blocks-relations on MCP) + file-overlap, and runs each batch through steps 2–4 above — parallel where safe,
 sequential where two issues collide. Pair it with `/issues-init`, which files the
 issues already linked so the ordering is explicit.
 

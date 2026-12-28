@@ -1,20 +1,61 @@
 ---
-description: Provision the tracker — create project, states, type labels, and weekly cycles (idempotent)
+description: Provision the tracker — create the Obsidian Kanban folder and board, or the MCP project, states, labels, and cycles (idempotent)
 ---
 
 # /harness-bootstrap — provision the tracker
 
-**Live, idempotent** setup. Reads `.opencode/tracker.md` and creates anything the
+**Idempotent** setup. Reads `.opencode/tracker.md` and creates anything the
 harness assumes but that doesn't exist yet. Safe to re-run. Run `/harness-setup`
 first if `.opencode/tracker.md` is missing.
 
 ## Read config
 
-Load `.opencode/tracker.md`: `tracker`, `mcp_prefix`, `project_code`, `project_id`,
-`has_cycles`, `cycle_length`, `cycle_anchor`. Tool names below use
-`<mcp_prefix>` (Plane default: `plane`).
+Load `.opencode/tracker.md`. If `tracker` is **`obsidian-kanban`**, follow
+**Obsidian Kanban** below; otherwise follow **MCP trackers**.
 
-## Steps (each is "check, then create only if missing")
+## Obsidian Kanban (each step is "check, then create only if missing")
+
+Uses `project_code`, `project_id` (the issues folder), `board`, `vault_root`.
+
+1. **Vault.** Confirm `<vault_root>/.obsidian/` exists. If not, warn that
+   Obsidian won't show the board until `vault_root` is opened as a vault
+   (Obsidian → *Open folder as vault*), and continue — the agents only need the
+   files.
+
+2. **Issues folder.** `mkdir -p <project_id>`.
+
+3. **Board.** If `<project_id>/<board>` is missing, first ask the user whether
+   this vault has finished its first sync on this machine (e.g. `<vault_root>/.stfolder`
+   exists): on a second machine, a fresh board would conflict with the real one and
+   restart ids from `id_start`. If the sync is still running, stop and tell them to
+   wait for it. Otherwise write it with the four empty
+   lanes — **Todo**, **In Progress**, **In Review**, **Done** (`**Complete**`
+   under Done) — using the exact format in `.opencode/tracker-format.md`, with the
+   settings block's `new-note-folder` set to `project_id` relative to
+   `vault_root`. If the board exists, only check that all four lane headings are
+   present and add any missing one (never reorder or touch cards).
+
+4. **Syncthing ignores** (only if `<vault_root>/.stignore` already exists). Ensure
+   `<vault_root>/.stignore` contains (append only the missing lines):
+   ```
+   .obsidian/workspace*.json
+   .trash
+   .DS_Store
+   *.swp
+   *~
+   ```
+   `workspace.json` changes on every click in Obsidian and is the usual source
+   of sync conflicts.
+
+5. **Report** what was created vs. already present, per step.
+
+## MCP trackers
+
+Load `tracker`, `mcp_prefix`, `project_code`, `project_id`, `has_cycles`,
+`cycle_length`, `cycle_anchor`. Tool names below use `<mcp_prefix>` (Plane
+default: `plane`).
+
+### Steps (each is "check, then create only if missing")
 
 1. **Project.** `<mcp_prefix>_project` (`action: list`). If no project matches
    `project_code`/name, `<mcp_prefix>_project` (`action: create`). Record `project_id` back
@@ -44,7 +85,7 @@ Load `.opencode/tracker.md`: `tracker`, `mcp_prefix`, `project_code`, `project_i
 
 5. **Report** what was created vs. already present, per step.
 
-## Worked cycle example (count 8, anchored to Monday 2026-06-29)
+### Worked cycle example (count 8, anchored to Monday 2026-06-29)
 
 ```
 Cycle 1: 2026-06-29 → 2026-07-05   Cycle 5: 2026-07-27 → 2026-08-02
@@ -55,9 +96,13 @@ Cycle 4: 2026-07-20 → 2026-07-26   Cycle 8: 2026-08-17 → 2026-08-23
 
 ## Guardrails
 
-- **Idempotent**: always list before create; never duplicate a project, state,
-  label, or cycle.
-- Plane is the supported default; for other trackers map the steps to that
-  tracker's tools (or note what isn't supported, e.g. weekly cycles on GitHub).
+- **Idempotent**: always check before create; never duplicate a project, state,
+  label, or cycle, and never overwrite or reformat an existing board or note.
+- Obsidian Kanban and Plane are fully described above; for other MCP trackers
+  map the steps to that tracker's tools (or note what isn't supported, e.g.
+  weekly cycles on GitHub).
+- Don't edit other Obsidian (`.obsidian/*`) or Syncthing (`config.xml`) config
+  files — tell the user what to change instead; appending to `.stignore`
+  (step 4) is the exception.
 - This command makes live changes — confirm the `project_code`/`project_id`
   before creating a new project.
